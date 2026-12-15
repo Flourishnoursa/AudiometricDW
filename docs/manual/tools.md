@@ -1,0 +1,101 @@
+# Tools
+
+What you can do here: have LoopCraft write a riff or a chord progression for you, jump to anything
+with a picker, watch the load on the audio engine, and run the housekeeping macros.
+
+## Riff machine
+
+**Create ▸ Riff machine** writes a part for the selected channel into the selected pattern. It
+replaces the channel's notes in that pattern.
+
+![The Riff machine: progression and chord settings at the left, arpeggio, mirror, levels and length at the right](images/riff-machine.png)
+
+The window previews as you go: every change is written to the pattern at once, so you can leave it
+playing and listen. **Accept** keeps the riff as one undo step; **Cancel** puts back what was there.
+
+| Section | Settings |
+|---|---|
+| Progression | Key, scale, a preset progression or your own as scale degrees ("1 5 6 4") |
+| Chords | Voicing (triad, seventh, open, power), inversion, octave, bars per chord, velocity |
+| Arpeggio | Off, up, down, up-down or random; range in octaves; step length; gate |
+| Mirror | Flip in time, flip in pitch |
+| Levels | An accent every second, third, fourth or eighth step; randomised velocity |
+| Fit | Length in bars |
+
+Each **Throw dice** button picks its section at random.
+
+## Chord progression
+
+**Create ▸ Chord progression tool** is the top half of the riff machine on its own: key, scale,
+progression, voicing, inversion, octave, bars per chord and velocity. **Write** replaces the
+channel's notes in the pattern with block chords.
+
+![The Chord progression tool](images/chord-progression.png)
+
+## Pickers
+
+- **Plugin picker** (<kbd>F8</kbd>, also in the Create menu): every instrument and effect on one sheet.
+  Type to search. Click an instrument to add it as a channel; <kbd>Enter</kbd> takes the first one
+  listed. <kbd>Esc</kbd> closes it.
+
+  ![The plugin picker listing the instruments and the effects](images/plugin-picker.png)
+
+- **Project picker** (<kbd>Ctrl</kbd>+<kbd>F8</kbd>): the project's patterns, channels and mixer
+  tracks. Click one to select it.
+- **View ▸ Generators in use** and **Effects in use** list what the project uses and where.
+- **View ▸ Browser find** (<kbd>Ctrl</kbd>+<kbd>F</kbd>) puts the cursor in the
+  [browser](browser.md)'s search field.
+
+## Performance monitor
+
+**View ▸ Plugin performance monitor** shows the audio load and its peak, the voices sounding, the
+output's sample rate, two counters that should stay at zero (blocks the engine had to skip because
+the interface held it, and allocations on the audio path), and how many effects each mixer track
+carries. Point at a read-out and the hint bar says what it measures; a screen reader reads each as
+a line ("Voices: 12").
+
+![The performance monitor](images/performance-monitor.png)
+
+## Tap tempo
+
+**View ▸ Tap tempo** (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>T</kbd>), or **Tap tempo** in the tempo
+display's right-click menu: each tap counts, and from the second tap on the tempo follows the time
+between taps. Taps more than two seconds apart start again.
+
+## Patterns
+
+**Create ▸ New pattern** (<kbd>F4</kbd>). **Create ▸ Patterns** has **Find first empty** (<kbd>Shift</kbd>+<kbd>F4</kbd>), **Insert
+one**, **Move up**, **Move down**, **Random color**, **Split by channel** (one new pattern per
+channel that plays in it), **Clone** (<kbd>Ctrl</kbd>+<kbd>B</kbd>), **Delete**, **Clear**,
+**Merge with next**, **Delete unused**, **Set time signature** (typed as "3/4"), **Select in
+playlist** and **Open in project browser**. The [render commands](files.md#export) are in
+**Edit ▸ Patterns**.
+
+## Macros and housekeeping
+
+| Menu item | What it does |
+|---|---|
+| Options ▸ Stop sound (<kbd>Ctrl</kbd>+<kbd>H</kbd>) | Silences everything that is ringing |
+| Edit ▸ Macros ▸ Reset empty playlist tracks | Resets the tracks that hold no clips |
+| Edit ▸ Macros ▸ Select unused channels | Selects the channels that are not used |
+| Edit ▸ Macros ▸ Purge unused audio clips | Removes the audio channels no clip uses |
+| Options ▸ Prepare for performance mode | Sets every clip to loop, moves clip starts to the nearest bar line and opens performance mode: see [Performance mode](performance.md) |
+| Options ▸ Prepare for MIDI export | Gets the project ready for a MIDI file and reports what it changed |
+| Options ▸ Switch smart disable for all plugins | Sets smart disable on every effect at once |
+| Edit ▸ Macros ▸ Lock all playlist tracks to content, Unlock all… | See [Playlist](playlist.md#tracks) |
+| Options ▸ Cancel recording | Throws the running take away |
+| View ▸ Last tweaked | Names the parameter you moved last |
+
+**Edit ▸ Scripts** records macros and runs your scripts, and **View ▸ Script output** shows what
+they answered under a prompt that runs a command as you type it: see
+[Scripts and macros](scripts.md).
+
+**Options ▸ Debugging log** lists the commands that ran and whether they succeeded.
+**Help ▸ Diagnostics** reports the version, the system, the audio state and the user data folder.
+
+## Known limits
+
+- The riff machine and the chord tool write to one channel and replace its notes in the pattern.
+- The pickers do not search your sound folders; the browser does.
+- The effects in the plugin picker were not tried for this manual, only the instruments.
+- Your own macros are scripts (Edit ▸ Scripts); give one a key in Options ▸ Keyboard shortcuts.

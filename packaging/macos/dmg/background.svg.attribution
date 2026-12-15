@@ -1,0 +1,7 @@
+asset:        background.svg
+title:        Audiometric DW macOS DMG window background (source)
+author:       Audiometric DW contributors (from the LoopCraft contributors' original)
+source:       original work
+license:      MIT OR Apache-2.0
+added:        2026-10-14 for LoopCraft; reworked 2026-12-14 by Claude (agent) for the Audiometric DW project
+notes:        Drawn for LoopCraft; recoloured and retitled for Audiometric DW (ink panel #141414, red accents #D9362B). Links assets/app-icon/loopcraft-small.svg (our own icon) and uses Roboto Condensed from assets/fonts (OFL-1.1, not embedded). Same layout as the other Crafting Apps' DMG windows.

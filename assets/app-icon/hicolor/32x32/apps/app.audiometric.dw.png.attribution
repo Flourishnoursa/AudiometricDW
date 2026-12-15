@@ -1,0 +1,8 @@
+asset:        app.audiometric.dw.png
+title:        Audiometric DW app icon, 32 px (Linux hicolor theme)
+author:       Audiometric DW contributors
+source:       original work
+license:      MIT OR Apache-2.0
+license-file: assets/app-icon/LICENSE.txt
+added:        2026-12-14 by Claude (agent) for the Audiometric DW project
+notes:        Audiometric DW mark, drawn from scratch as SVG: a cream waveform running from a hexagonal jack to a red dot on an ink tile (#141414, #F1ECDF, #D9362B; nightly field #3A1512). Rendered sizes come from the master SVG with rsvg-convert. Replaces the LoopCraft woodpecker icon.

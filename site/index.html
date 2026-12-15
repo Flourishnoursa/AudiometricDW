@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audiometric DW — free loop workstation</title>
+<meta name="description" content="Audiometric DW is a free, open-source music workstation for macOS, Windows, Linux and the browser: step sequencer, piano roll, timeline and mixer, built in Rust.">
+<meta property="og:title" content="Audiometric DW — free loop workstation">
+<meta property="og:description" content="Beats, patterns and songs on one timeline. Free and open source.">
+<meta property="og:image" content="assets/app-screenshot.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,800&family=Archivo+Narrow:ital,wght@0,500;0,600;0,700;1,700&display=swap">
+<style>
+body{margin:0;background:#F1ECDF}
+a{color:#141414}a:hover{color:#B8281E}
+.mt{font-size:11px;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;padding:7px 14px;border-bottom:1.5px solid #141414;display:flex;justify-content:space-between}
+.lb{font-size:12px;font-weight:700;font-style:italic;letter-spacing:0.1em;text-transform:uppercase}
+.no{color:#B8281E;border:1.5px solid #D9362B;padding:0 10px;font-size:17px;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border:2px solid #141414;font-weight:700;font-size:16px;text-decoration:none;box-sizing:border-box}
+.btn:hover{background:#141414;color:#F1ECDF}
+</style>
+<style>html{scroll-behavior:smooth}img{max-width:100%}</style>
+</head>
+<body>
+<div style="background: rgb(241, 236, 223); color: rgb(20, 20, 20); font-family: &quot;Archivo Narrow&quot;, system-ui, sans-serif; font-size: 17px; line-height: 1.5;"><header style="border-bottom: 2px solid rgb(20, 20, 20);">
+  <nav aria-label="Main" style="max-width: 1240px; margin: 0px auto; padding: 14px 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px;">
+    <a href="#top" style="display: flex; align-items: center; gap: 12px; text-decoration: none;">
+      <img src="assets/app-icon.png" alt="" style="width: 40px; height: 40px;">
+      <span style="font-family: &quot;Source Serif 4&quot;, serif; font-weight: 800; font-size: 22px;">Audiometric <span style="color: rgb(184, 40, 30);">DW</span></span>
+    </a>
+    <div style="display: flex; flex-wrap: wrap; gap: 4px 22px; font-weight: 600; font-size: 15px; letter-spacing: 0.04em;">
+      <a href="#features" style="text-decoration: none; padding: 10px 0px;">Features</a>
+      <a href="#menus" style="text-decoration: none; padding: 10px 0px;">Menus</a>
+      <a href="#themes" style="text-decoration: none; padding: 10px 0px;">Themes</a>
+      <a href="https://github.com/audiometric-dw/audiometric-dw" style="text-decoration: none; padding: 10px 0px;">Source</a>
+    </div>
+    <a href="#download" class="btn" style="margin-left: auto; background: rgb(20, 20, 20); color: rgb(241, 236, 223);">Download — free</a>
+  </nav></header><main id="top"><section style="max-width: 1240px; margin: 0px auto; padding: 72px 32px 56px; display: flex; flex-wrap: wrap; gap: 48px; align-items: center;">
+  <div style="flex: 1 1 440px; min-width: 0px;">
+    <p class="lb" style="margin: 0px 0px 18px; color: rgb(184, 40, 30);">Free · open source · early alpha</p>
+    <h1 style="margin: 0px; font-family: &quot;Source Serif 4&quot;, serif; font-weight: 800; font-size: clamp(44px, 6vw, 76px); line-height: 1.02; letter-spacing: -0.02em;">Beats, patterns and songs on one timeline.</h1>
+    <p style="margin: 24px 0px 0px; font-size: 20px; line-height: 1.5; max-width: 540px;">Audiometric DW is a compact music workstation for macOS, Windows, Linux and the browser. Program drums, play in notes, arrange it all on a bold timeline and mix it down — without a subscription.</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px;">
+      <a href="#download" class="btn" style="background: rgb(217, 54, 43); border-color: rgb(20, 20, 20); color: rgb(20, 20, 20);">Download for your computer</a>
+      <a href="https://github.com/audiometric-dw/audiometric-dw" class="btn">View the source</a>
+    </div>
+    <p style="margin: 18px 0px 0px; font-size: 14px; color: rgb(90, 83, 71);">Written in Rust. MIT or Apache-2.0. Based on LoopCraft.</p>
+  </div>
+  <figure style="flex: 1.4 1 560px; min-width: 0px; margin: 0px; border: 2px solid rgb(20, 20, 20); background: rgb(241, 236, 223); box-shadow: rgb(20, 20, 20) 10px 10px 0px;">
+    <div class="mt"><span>Workstation · Model 01</span><span style="color: rgb(184, 40, 30);">● Recording-ready</span></div>
+    <img src="assets/app-screenshot.png" alt="Audiometric DW running: browser on the left, timeline with drum, bass, chord and arp clips in the middle, channel rack and mixer on the right, in the cream, ink and red Patch theme" style="display: block; width: 100%; height: auto;">
+  </figure></section><section aria-label="At a glance" style="border-top: 2px solid rgb(20, 20, 20); border-bottom: 2px solid rgb(20, 20, 20); background: rgb(20, 20, 20); color: rgb(241, 236, 223);">
+  <div style="max-width: 1240px; margin: 0px auto; padding: 22px 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 18px;">
+    <div><div style="font-family: &quot;Source Serif 4&quot;, serif; font-weight: 800; font-size: 40px; line-height: 1;">16</div><div class="lb" style="margin-top: 6px;">built-in instruments</div></div>
+    <div><div style="font-family: &quot;Source Serif 4&quot;, serif; font-weight: 800; font-size: 40px; line-height: 1;">33</div><div class="lb" style="margin-top: 6px;">audio effects</div></div>
+    <div><div style="font-family: &quot;Source Serif 4&quot;, serif; font-weight: 800; font-size: 40px; line-height: 1;">CLAP + VST3</div><div class="lb" style="margin-top: 6px;">plugin hosting</div></div>
+    <div><div style="font-family: &quot;Source Serif 4&quot;, serif; font-weight: 800; font-size: 40px; line-height: 1;">5</div><div class="lb" style="margin-top: 6px;">platforms, incl. the web</div></div>
+    <div><div style="font-family: &quot;Source Serif 4&quot;, serif; font-weight: 800; font-size: 40px; line-height: 1; color: rgb(232, 87, 76);">$0</div><div class="lb" style="margin-top: 6px;">no account, no subscription</div></div>
+  </div></section><section id="features" style="max-width: 1240px; margin: 0px auto; padding: 88px 32px 40px;">
+  <p class="lb" style="margin: 0px; color: rgb(184, 40, 30);">The system</p>
+  <h2 style="margin: 8px 0px 12px; font-family: &quot;Source Serif 4&quot;, serif; font-weight: 800; font-size: clamp(34px, 4vw, 52px); line-height: 1.05;">Every part is a module.</h2>
+  <p style="margin: 0px 0px 40px; max-width: 640px; font-size: 19px;">Like an old patch chart, each tool has one job and a clear front panel. Open the ones you need; close the rest.</p>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 14px;">
+    
+      <article style="border: 2px solid rgb(20, 20, 20); display: flex; flex-direction: column; background: rgb(241, 236, 223);">
+        <div class="mt"><span><span class="sc-interp">Arrange</span></span><span>Model <span class="sc-interp">246</span></span></div>
+        <div style="padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 12px; flex: 1 1 0%;">
+          <svg viewBox="0 0 120 44" aria-hidden="true" style="width: 120px; height: 44px;"><path d="M4 12h30M40 12h28M4 22h18M28 22h50M4 32h44M54 32h46" fill="none" stroke="#141414" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="112" cy="22" r="6" fill="#D9362B"></circle></svg>
+          <h3 style="margin: 0px; font-size: 24px; font-weight: 700; letter-spacing: 0.01em;"><span class="sc-interp">A timeline you can read from across the room</span></h3>
+          <p style="margin: 0px; font-size: 17px;"><span class="sc-interp">Lay out pattern, audio and automation clips on bold lanes. Markers, loop range, tempo and time-signature changes, slicing and consolidating.</span></p>
+        </div>
+      </article>
+    
+      <article style="border: 2px solid rgb(20, 20, 20); display: flex; flex-direction: column; background: rgb(241, 236, 223);">
+        <div class="mt"><span><span class="sc-interp">Sequence</span></span><span>Model <span class="sc-interp">146</span></span></div>
+        <div style="padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 12px; flex: 1 1 0%;">
+          <svg viewBox="0 0 120 44" aria-hidden="true" style="width: 120px; height: 44px;"><path d="M6 30h8v-8h8v14h8V14h8v18h8V20h8v10h8V8h8v22h8" fill="none" stroke="#141414" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="112" cy="22" r="6" fill="#D9362B"></circle></svg>
+          <h3 style="margin: 0px; font-size: 24px; font-weight: 700; letter-spacing: 0.01em;"><span class="sc-interp">Step sequencer and piano roll</span></h3>
+          <p style="margin: 0px; font-size: 17px;"><span class="sc-interp">Tap in drums on the channel rack, then draw melodies in the piano roll — with quantise, strum, chop and arpeggiate tools.</span></p>
+        </div>
+      </article>
+    
+      <article style="border: 2px solid rgb(20, 20, 20); display: flex; flex-direction: column; background: rgb(241, 236, 223);">
+        <div class="mt"><span><span class="sc-interp">Sound</span></span><span>Model <span class="sc-interp">103</span></span></div>
+        <div style="padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 12px; flex: 1 1 0%;">
+          <svg viewBox="0 0 120 44" aria-hidden="true" style="width: 120px; height: 44px;"><path d="M4 22c8-18 16-18 24 0s16 18 24 0 16-18 24 0 16 18 24 0" fill="none" stroke="#141414" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="112" cy="22" r="6" fill="#D9362B"></circle></svg>
+          <h3 style="margin: 0px; font-size: 24px; font-weight: 700; letter-spacing: 0.01em;"><span class="sc-interp">16 instruments, built in</span></h3>
+          <p style="margin: 0px; font-size: 17px;"><span class="sc-interp">Sampler, 3x Osc, FM, wavetable, additive, granular, super saw, drum synth and more — plus your own CLAP and VST3 plugins.</span></p>
+        </div>
+      </article>
+    
+      <article style="border: 2px solid rgb(20, 20, 20); display: flex; flex-direction: column; background: rgb(241, 236, 223);">
+        <div class="mt"><span><span class="sc-interp">Mix</span></span><span>Model <span class="sc-interp">106</span></span></div>
+        <div style="padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 12px; flex: 1 1 0%;">
+          <svg viewBox="0 0 120 44" aria-hidden="true" style="width: 120px; height: 44px;"><path d="M14 6v32M34 6v32M54 6v32M74 6v32M94 6v32M8 26h12M28 14h12M48 30h12M68 18h12M88 24h12" fill="none" stroke="#141414" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="112" cy="22" r="6" fill="#D9362B"></circle></svg>
+          <h3 style="margin: 0px; font-size: 24px; font-weight: 700; letter-spacing: 0.01em;"><span class="sc-interp">A mixer with sends and sidechains</span></h3>
+          <p style="margin: 0px; font-size: 17px;"><span class="sc-interp">Thirty-three effects, effect slots on every track, sends and sidechains.</span></p>
+        </div>
+      </article>
+    
+      <article style="border: 2px solid rgb(20, 20, 20); display: flex; flex-direction: column; background: rgb(241, 236, 223);">
+        <div class="mt"><span><span class="sc-interp">Export</span></span><span>Model <span class="sc-interp">240</span></span></div>
+        <div style="padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 12px; flex: 1 1 0%;">
+          <svg viewBox="0 0 120 44" aria-hidden="true" style="width: 120px; height: 44px;"><path d="M8 22h70M64 10l14 12-14 12M84 8v28" fill="none" stroke="#141414" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="112" cy="22" r="6" fill="#D9362B"></circle></svg>
+          <h3 style="margin: 0px; font-size: 24px; font-weight: 700; letter-spacing: 0.01em;"><span class="sc-interp">Out in any format</span></h3>
+          <p style="margin: 0px; font-size: 17px;"><span class="sc-interp">Render to WAV, FLAC, MP3 or OGG, export every track as stems, save MIDI, or pack the whole project with its samples into one zip.</span></p>
+        </div>
+      </article>
+    
+      <article style="border: 2px solid rgb(20, 20, 20); display: flex; flex-direction: column; background: rgb(241, 236, 223);">
+        <div class="mt"><span><span class="sc-interp">Control</span></span><span>Model <span class="sc-interp">300</span></span></div>
+        <div style="padding: 22px 22px 24px; display: flex; flex-direction: column; gap: 12px; flex: 1 1 0%;">
+          <svg viewBox="0 0 120 44" aria-hidden="true" style="width: 120px; height: 44px;"><path d="M8 10l14 12-14 12M30 34h22M64 8l-8 28M74 10l14 12-14 12" fill="none" stroke="#141414" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="112" cy="22" r="6" fill="#D9362B"></circle></svg>
+          <h3 style="margin: 0px; font-size: 24px; font-weight: 700; letter-spacing: 0.01em;"><span class="sc-interp">Scriptable, down to the last menu item</span></h3>
+          <p style="margin: 0px; font-size: 17px;"><span class="sc-interp">Record macros, run scripts, or let an AI agent drive the app through its built-in MCP server and JSON control channel.</span></p>
+        </div>
+      </article>
+    
+  </div></section><section id="menus" style="max-width: 1240px; margin: 0px auto; padding: 56px 32px;">
+  <div style="border: 2px solid rgb(20, 20, 20); box-shadow: rgb(20, 20, 20) 10px 10px 0px;">
+    <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 24px; padding: 22px 24px; border-bottom: 2px solid rgb(20, 20, 20);">
+      <h2 style="margin: 0px; font-family: &quot;Source Serif 4&quot;, serif; font-weight: 800; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.1;">Six menus. Nothing hidden.</h2>
+      <p style="margin: 0px; font-size: 18px;">The layout you already know from desktop studios — every command one click away, and every one scriptable.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));">
+      
+        <div style="padding: 18px 20px 22px; border-right: 1.5px solid rgb(20, 20, 20); border-bottom: 1.5px solid rgb(20, 20, 20);">
+          <div style="display: inline-block; background: rgb(20, 20, 20); color: rgb(241, 236, 223); font-weight: 700; padding: 2px 10px; font-size: 16px;"><span class="sc-interp">File</span></div>
+          <ul style="margin: 12px 0px 0px; padding: 0px; list-style: none; font-size: 15px; line-height: 1.75;">
+            <li><span class="sc-interp">New from template</span></li><li><span class="sc-interp">Demo songs</span></li><li><span class="sc-interp">Save new version</span></li><li><span class="sc-interp">Export audio &amp; stems</span></li><li><span class="sc-interp">Pack project (zip)</span></li>
+          </ul>
+        </div>
+      
+        <div style="padding: 18px 20px 22px; border-right: 1.5px solid rgb(20, 20, 20); border-bottom: 1.5px solid rgb(20, 20, 20);">
+          <div style="display: inline-block; background: rgb(20, 20, 20); color: rgb(241, 236, 223); font-weight: 700; padding: 2px 10px; font-size: 16px;"><span class="sc-interp">Edit</span></div>
+          <ul style="margin: 12px 0px 0px; padding: 0px; list-style: none; font-size: 15px; line-height: 1.75;">
+            <li><span class="sc-interp">Undo history</span></li><li><span class="sc-interp">Render and replace</span></li><li><span class="sc-interp">Macros</span></li><li><span class="sc-interp">Scripts</span></li><li><span class="sc-interp">Lock tracks to content</span></li>
+          </ul>
+        </div>
+      
+        <div style="padding: 18px 20px 22px; border-right: 1.5px solid rgb(20, 20, 20); border-bottom: 1.5px solid rgb(20, 20, 20);">
+          <div style="display: inline-block; background: rgb(20, 20, 20); color: rgb(241, 236, 223); font-weight: 700; padding: 2px 10px; font-size: 16px;"><span class="sc-interp">Create</span></div>
+          <ul style="margin: 12px 0px 0px; padding: 0px; list-style: none; font-size: 15px; line-height: 1.75;">
+            <li><span class="sc-interp">Instrument track</span></li><li><span class="sc-interp">Pattern</span></li><li><span class="sc-interp">Riff machine</span></li><li><span class="sc-interp">Chord progression</span></li><li><span class="sc-interp">One-click recording</span></li>
+          </ul>
+        </div>
+      
+        <div style="padding: 18px 20px 22px; border-right: 1.5px solid rgb(20, 20, 20); border-bottom: 1.5px solid rgb(20, 20, 20);">
+          <div style="display: inline-block; background: rgb(20, 20, 20); color: rgb(241, 236, 223); font-weight: 700; padding: 2px 10px; font-size: 16px;"><span class="sc-interp">View</span></div>
+          <ul style="margin: 12px 0px 0px; padding: 0px; list-style: none; font-size: 15px; line-height: 1.75;">
+            <li><span class="sc-interp">Timeline</span></li><li><span class="sc-interp">Channel rack</span></li><li><span class="sc-interp">Piano roll</span></li><li><span class="sc-interp">Mixer</span></li><li><span class="sc-interp">Performance mode</span></li>
+          </ul>
+        </div>
+      
+        <div style="padding: 18px 20px 22px; border-right: 1.5px solid rgb(20, 20, 20); border-bottom: 1.5px solid rgb(20, 20, 20);">
+          <div style="display: inline-block; background: rgb(20, 20, 20); color: rgb(241, 236, 223); font-weight: 700; padding: 2px 10px; font-size: 16px;"><span class="sc-interp">Options</span></div>
+          <ul style="margin: 12px 0px 0px; padding: 0px; list-style: none; font-size: 15px; line-height: 1.75;">
+            <li><span class="sc-interp">Audio &amp; MIDI</span></li><li><span class="sc-interp">Themes</span></li><li><span class="sc-interp">Metronome</span></li><li><span class="sc-interp">Count-in</span></li><li><span class="sc-interp">Remote control</span></li>
+          </ul>
+        </div>
+      
+        <div style="padding: 18px 20px 22px; border-right: 1.5px solid rgb(20, 20, 20); border-bottom: 1.5px solid rgb(20, 20, 20);">
+          <div style="display: inline-block; background: rgb(20, 20, 20); color: rgb(241, 236, 223); font-weight: 700; padding: 2px 10px; font-size: 16px;"><span class="sc-interp">Help</span></div>
+          <ul style="margin: 12px 0px 0px; padding: 0px; list-style: none; font-size: 15px; line-height: 1.75;">
+            <li><span class="sc-interp">Help index</span></li><li><span class="sc-interp">Tutorials</span></li><li><span class="sc-interp">What’s new</span></li><li><span class="sc-interp">Diagnostics</span></li><li><span class="sc-interp">About</span></li>
+          </ul>
+        </div>
+      
+    </div>
+  </div></section><section id="themes" style="max-width: 1240px; margin: 0px auto; padding: 56px 32px;">
+  <p class="lb" style="margin: 0px; color: rgb(184, 40, 30);">Four themes</p>
+  <h2 style="margin: 8px 0px 32px; font-family: &quot;Source Serif 4&quot;, serif; font-weight: 800; font-size: clamp(34px, 4vw, 52px); line-height: 1.05;">Ink on paper by default. Dark when the lights go down.</h2>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px;">
+    
+      <div style="border: 2px solid rgb(20, 20, 20);">
+        <div style="height: 150px; background: rgb(241, 236, 223); position: relative;">
+          <div style="position: absolute; left: 0px; right: 0px; top: 0px; height: 22px; background: rgb(20, 20, 20);"></div>
+          <div style="position: absolute; left: 12%; width: 46%; top: 46px; height: 30px; background: rgb(20, 20, 20);"></div>
+          <div style="position: absolute; left: 38%; width: 50%; top: 92px; height: 30px; background: rgb(217, 54, 43);"></div>
+        </div>
+        <div style="padding: 12px 16px; border-top: 2px solid rgb(20, 20, 20); display: flex; justify-content: space-between; align-items: baseline;"><span style="font-weight: 700; font-size: 19px;"><span class="sc-interp">Patch</span></span><span class="lb" style="color: rgb(90, 83, 71);"><span class="sc-interp">default</span></span></div>
+      </div>
+    
+      <div style="border: 2px solid rgb(20, 20, 20);">
+        <div style="height: 150px; background: rgb(43, 46, 51); position: relative;">
+          <div style="position: absolute; left: 0px; right: 0px; top: 0px; height: 22px; background: rgb(28, 30, 34);"></div>
+          <div style="position: absolute; left: 12%; width: 46%; top: 46px; height: 30px; background: rgb(143, 163, 184);"></div>
+          <div style="position: absolute; left: 38%; width: 50%; top: 92px; height: 30px; background: rgb(217, 138, 61);"></div>
+        </div>
+        <div style="padding: 12px 16px; border-top: 2px solid rgb(20, 20, 20); display: flex; justify-content: space-between; align-items: baseline;"><span style="font-weight: 700; font-size: 19px;"><span class="sc-interp">Charcoal</span></span><span class="lb" style="color: rgb(90, 83, 71);"><span class="sc-interp">classic</span></span></div>
+      </div>
+    
+      <div style="border: 2px solid rgb(20, 20, 20);">
+        <div style="height: 150px; background: rgb(20, 22, 25); position: relative;">
+          <div style="position: absolute; left: 0px; right: 0px; top: 0px; height: 22px; background: rgb(10, 11, 13);"></div>
+          <div style="position: absolute; left: 12%; width: 46%; top: 46px; height: 30px; background: rgb(91, 141, 239);"></div>
+          <div style="position: absolute; left: 38%; width: 50%; top: 92px; height: 30px; background: rgb(224, 87, 122);"></div>
+        </div>
+        <div style="padding: 12px 16px; border-top: 2px solid rgb(20, 20, 20); display: flex; justify-content: space-between; align-items: baseline;"><span style="font-weight: 700; font-size: 19px;"><span class="sc-interp">Dark</span></span><span class="lb" style="color: rgb(90, 83, 71);"><span class="sc-interp">low light</span></span></div>
+      </div>
+    
+      <div style="border: 2px solid rgb(20, 20, 20);">
+        <div style="height: 150px; background: rgb(244, 245, 247); position: relative;">
+          <div style="position: absolute; left: 0px; right: 0px; top: 0px; height: 22px; background: rgb(218, 221, 226);"></div>
+          <div style="position: absolute; left: 12%; width: 46%; top: 46px; height: 30px; background: rgb(76, 123, 217);"></div>
+          <div style="position: absolute; left: 38%; width: 50%; top: 92px; height: 30px; background: rgb(47, 175, 122);"></div>
+        </div>
+        <div style="padding: 12px 16px; border-top: 2px solid rgb(20, 20, 20); display: flex; justify-content: space-between; align-items: baseline;"><span style="font-weight: 700; font-size: 19px;"><span class="sc-interp">Light</span></span><span class="lb" style="color: rgb(90, 83, 71);"><span class="sc-interp">daylight</span></span></div>
+      </div>
+    
+  </div></section><section id="download" style="border-top: 2px solid rgb(20, 20, 20); border-bottom: 2px solid rgb(20, 20, 20); background: rgb(230, 224, 208);">
+  <div style="max-width: 1240px; margin: 0px auto; padding: 80px 32px;">
+    <h2 style="margin: 0px 0px 10px; font-family: &quot;Source Serif 4&quot;, serif; font-weight: 800; font-size: clamp(34px, 4vw, 52px); line-height: 1.05;">Download Audiometric DW</h2>
+    <p style="margin: 0px 0px 36px; font-size: 19px; max-width: 640px;">Free for everyone, forever. This is an early alpha: save often, and tell us what breaks.</p>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px;">
+      
+        <a href="https://github.com/audiometric-dw/audiometric-dw/releases" style="border: 2px solid rgb(20, 20, 20); background: rgb(241, 236, 223); text-decoration: none; display: flex; flex-direction: column; gap: 6px; padding: 22px; min-height: 150px; box-sizing: border-box;">
+          <span class="lb" style="color: rgb(184, 40, 30);"><span class="sc-interp">Apple</span></span>
+          <span style="font-size: 26px; font-weight: 700;"><span class="sc-interp">macOS</span></span>
+          <span style="font-size: 15px; color: rgb(90, 83, 71);"><span class="sc-interp">Disk image (.dmg)</span></span>
+          <span style="margin-top: auto; font-weight: 700;">Get it →</span>
+        </a>
+      
+        <a href="https://github.com/audiometric-dw/audiometric-dw/releases" style="border: 2px solid rgb(20, 20, 20); background: rgb(241, 236, 223); text-decoration: none; display: flex; flex-direction: column; gap: 6px; padding: 22px; min-height: 150px; box-sizing: border-box;">
+          <span class="lb" style="color: rgb(184, 40, 30);"><span class="sc-interp">Microsoft</span></span>
+          <span style="font-size: 26px; font-weight: 700;"><span class="sc-interp">Windows</span></span>
+          <span style="font-size: 15px; color: rgb(90, 83, 71);"><span class="sc-interp">Installer (.msi) · x64 and ARM64</span></span>
+          <span style="margin-top: auto; font-weight: 700;">Get it →</span>
+        </a>
+      
+        <a href="https://github.com/audiometric-dw/audiometric-dw/releases" style="border: 2px solid rgb(20, 20, 20); background: rgb(241, 236, 223); text-decoration: none; display: flex; flex-direction: column; gap: 6px; padding: 22px; min-height: 150px; box-sizing: border-box;">
+          <span class="lb" style="color: rgb(184, 40, 30);"><span class="sc-interp">Linux · FreeBSD</span></span>
+          <span style="font-size: 26px; font-weight: 700;"><span class="sc-interp">Linux</span></span>
+          <span style="font-size: 15px; color: rgb(90, 83, 71);"><span class="sc-interp">AppImage · Flatpak · .deb · FreeBSD package</span></span>
+          <span style="margin-top: auto; font-weight: 700;">Get it →</span>
+        </a>
+      
+        <a href="https://github.com/audiometric-dw/audiometric-dw/releases" style="border: 2px solid rgb(20, 20, 20); background: rgb(241, 236, 223); text-decoration: none; display: flex; flex-direction: column; gap: 6px; padding: 22px; min-height: 150px; box-sizing: border-box;">
+          <span class="lb" style="color: rgb(184, 40, 30);"><span class="sc-interp">No install</span></span>
+          <span style="font-size: 26px; font-weight: 700;"><span class="sc-interp">In your browser</span></span>
+          <span style="font-size: 15px; color: rgb(90, 83, 71);"><span class="sc-interp">WebAssembly build — open and play</span></span>
+          <span style="margin-top: auto; font-weight: 700;">Get it →</span>
+        </a>
+      
+    </div>
+    <div style="margin-top: 28px; border: 2px solid rgb(20, 20, 20); background: rgb(20, 20, 20); color: rgb(241, 236, 223); padding: 18px 22px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center;">
+      <span class="lb">Build from source</span>
+      <code style="font-family: ui-monospace, Menlo, monospace; font-size: 15px; overflow-wrap: anywhere;">cargo run --release -p loopcraft -- --demo</code>
+      <span style="font-size: 14px; color: rgb(216, 209, 192);">Rust 1.95+. On Linux, install libasound2-dev first.</span>
+    </div>
+  </div></section></main><footer style="max-width: 1240px; margin: 0px auto; padding: 36px 32px 48px; display: flex; flex-wrap: wrap; gap: 20px 48px; align-items: flex-start; font-size: 15px;">
+  <div style="display: flex; align-items: center; gap: 12px;">
+    <img src="assets/app-icon.png" alt="" style="width: 32px; height: 32px;">
+    <span style="font-family: &quot;Source Serif 4&quot;, serif; font-weight: 800; font-size: 18px;">Audiometric DW</span>
+  </div>
+  <p style="margin: 0px; flex: 1 1 420px; max-width: 640px; color: rgb(90, 83, 71);">Audiometric DW is a modified version of <a href="https://github.com/storytold/loopcraft">LoopCraft</a>, © 2026 ArtCraft Team and the LoopCraft contributors, and is not made, sponsored or endorsed by them. Licensed under MIT or Apache-2.0, at your option.</p>
+  <div style="display: flex; gap: 20px; font-weight: 600;">
+    <a href="https://github.com/audiometric-dw/audiometric-dw">GitHub</a>
+    <a href="https://github.com/audiometric-dw/audiometric-dw/releases">Releases</a>
+    <a href="https://github.com/audiometric-dw/audiometric-dw/blob/main/NOTICE">Notices</a>
+  </div></footer></div>
+</body>
+</html>

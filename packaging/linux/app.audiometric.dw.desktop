@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Audiometric DW
+GenericName=Music Workstation
+Comment=Make beats, patterns and songs
+Exec=audiometric-dw %f
+TryExec=audiometric-dw
+Icon=app.audiometric.dw
+Terminal=false
+StartupNotify=true
+StartupWMClass=app.audiometric.dw
+Categories=AudioVideo;Audio;Music;Sequencer;Midi;
+Keywords=music;beat;daw;sequencer;piano roll;synth;drums;mixer;midi;loop;
+MimeType=application/x-loopcraft;

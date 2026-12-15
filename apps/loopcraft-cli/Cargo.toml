@@ -1,0 +1,20 @@
+[package]
+name = "loopcraft-cli"
+description = "Audiometric DW headless CLI: render, inspect, run commands, convert audio, MCP server"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# The shipped binary carries the product name; the package and crate keep their internal name.
+[[bin]]
+name = "audiometric-dw-cli"
+path = "src/main.rs"
+
+[lints]
+workspace = true
+
+[dependencies]
+loopcraft-engine = { workspace = true }
+loopcraft-automation = { workspace = true }
+loopcraft-audiofile = { workspace = true }
+serde_json = { workspace = true }

@@ -1,0 +1,196 @@
+# Recording
+
+What you can do here: play the selected channel from the computer keyboard, an on-screen keyboard
+or a MIDI keyboard; enter notes one step at a time; record what you play into a pattern; record
+audio from an input into the playlist; and keep what you just played from the score log.
+
+Read the limits at the end first: the scripted checks behind this manual had no sound card. Note
+recording was checked against a scripted clock; what needs a device was not.
+
+## Playing
+
+- **Typing keyboard** (**Options ▸ Typing keyboard to piano**, <kbd>Ctrl</kbd>+<kbd>T</kbd>): the
+  computer keyboard plays the channel selected in the rack. The bottom row is one octave from C5
+  (<kbd>Z</kbd> <kbd>S</kbd> <kbd>X</kbd> <kbd>D</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>G</kbd>
+  <kbd>B</kbd> <kbd>H</kbd> <kbd>N</kbd> <kbd>J</kbd> <kbd>M</kbd>), the top row the next
+  (<kbd>Q</kbd> <kbd>2</kbd> <kbd>W</kbd> <kbd>3</kbd> <kbd>E</kbd> <kbd>R</kbd> <kbd>5</kbd>
+  <kbd>T</kbd> <kbd>6</kbd> <kbd>Y</kbd> <kbd>7</kbd> <kbd>U</kbd> <kbd>I</kbd>). These are
+  the keys' places on a US keyboard, not the letters printed on them: on a German (QWERTZ)
+  keyboard C5 is the bottom-left key printed <kbd>Y</kbd>, and A6 is the top-row key printed
+  <kbd>Z</kbd>. A key the piano plays is the piano's even when your layout prints a shortcut's
+  letter on it. Keys with <kbd>Ctrl</kbd>, <kbd>Shift</kbd> or <kbd>Alt</kbd> held stay
+  shortcuts, and typing in a text field plays nothing.
+- **Touch controller** (**View ▸ Touch controller**): sixteen pads and a two-octave keyboard to
+  click. On the keys, lower on the key is harder.
+
+  ![The Touch controller: a four by four grid of pads beside a two-octave piano keyboard](images/touch-controller.png)
+
+- **MIDI keyboards**: switch the port on under **Options ▸ MIDI settings**. Its notes play the
+  selected channel, and the keyboard plays like an instrument:
+  - **Velocity**: beside each port, a curve for how hard its notes play. **Soft** makes light
+    touches louder, **Hard** asks for a firmer strike, **Fixed** plays every note at one velocity;
+    the percentage is how far the curve bends (or that one velocity). It comes before the channel's
+    own **Vel > vol** and **Fixed vel**.
+  - **Sustain pedal**: while it is down, keys you let go keep sounding (keys of the typing keyboard
+    and the Touch controller too) until it lifts. A recorded note lasts until then.
+  - **Pitch wheel**: bends the selected channel by up to its **Bend range** (a channel setting, two
+    semitones unless set) either way; it goes back to the middle when you select another channel.
+    A plugin instrument is handed the wheel and bends by its own range.
+  - The pedal and the wheel can be [linked to a parameter](automation.md#midi-controller-links)
+    instead: while **Remote control** is on, a linked one moves its parameter and no longer holds or
+    bends the notes. Taking over, it lets go of the keys the pedal held and of the bend.
+  - **Aftertouch**: channel and key pressure go to a plugin instrument (CLAP; key pressure only for
+    VST3). The built-in instruments do not answer to it.
+
+## Step entry
+
+1. Put the transport in pattern mode (<kbd>L</kbd>) and arm **Record**
+   (<kbd>Shift</kbd>+<kbd>R</kbd>).
+2. Switch on **Options ▸ Step edit** (<kbd>Ctrl</kbd>+<kbd>E</kbd>).
+3. Play a note: it is written at the step cursor, one snap step long, and the cursor moves on.
+   <kbd>.</kbd> (full stop) enters a rest.
+
+A click on the piano roll's ruler places the cursor. Nothing has to be playing.
+
+## Recording notes
+
+1. Pattern mode, select the channel, arm **Record** (<kbd>Shift</kbd>+<kbd>R</kbd>), press Play.
+2. Play. The notes land in the looping pattern, on the grid.
+3. Stop. The take is one undo step. **Options ▸ Cancel recording** throws the take away
+   instead.
+
+Recording writes into a pattern: in song mode the hint bar asks you to switch.
+
+Options that change how a take is made, all in the Options menu:
+
+| Option | What it does |
+|---|---|
+| Metronome (<kbd>Ctrl</kbd>+<kbd>M</kbd>) | A click on every beat while playing |
+| Recording precount | Recording starts after one bar of count-in |
+| Start on input | The song waits; the first note or sound starts it |
+| Blend recorded notes | On: new notes join what the pattern holds. Off: the pass replaces what it plays over |
+| Loop record | On: the pattern keeps looping and every lap adds notes. Off: writing stops after the first lap |
+| Punch in and out | Audio takes keep only what falls inside the time selection, else the loop region |
+| Monitor input | The live audio input is heard through a mixer track (off by default: use headphones) |
+| Auto scrolling | The windows follow the playhead |
+
+## Recording audio
+
+1. Choose the input under **Options ▸ Audio settings**.
+2. Switch on **Options ▸ Record audio input**, put the transport in song mode, arm **Record** and
+   press Play. **Create ▸ One-click audio recording** does all of that at once.
+3. Stop. The take is saved as a WAV file in a `recordings` folder beside the project (in the user
+   data folder for a project never saved) and placed in the playlist where the song was, as an
+   audio clip with its own sampler channel: on the armed track, else on the first track with no
+   clips.
+
+Audio is recorded into the playlist: in pattern mode the hint bar asks you to switch. With no input
+device the hint bar says so and nothing is recorded; **Options ▸ Cancel recording** throws a
+take away without writing a file.
+
+### Where a take goes
+
+- **Arm a track:** the small red light on a playlist track's header. One track at a time. Takes
+  land on it and are named after it ("Vocals take 1"); when everything else on that track plays
+  through one mixer track, the take's channel does too. A track locked to its content cannot be
+  armed.
+- **Punch:** with **Options ▸ Punch in and out** on, only what falls inside the time selection (or,
+  with none, the loop region) is kept, placed at its start. Start the song before it to hear a
+  run-up: that part is not kept.
+- **Takes:** with a loop region set and **Loop record** on, every time the song goes round the loop
+  makes a take of its own, all on the same track, grouped, and all muted but the last. A clip's
+  menu then has **Use this take**, **Use next take**, **Use previous take** and **Delete other
+  takes**; the take that plays is drawn on top. With Loop record off only the first pass is kept.
+  A sliver of a pass after the last wrap (under a quarter of a second) is not kept; at most the
+  last 32 passes are.
+
+### Inputs and channels
+
+**Options ▸ Audio settings** shows the input's channel count, rate and latency under the output.
+**Input channels** picks what a take is made of: one channel, or with **Stereo pair** that channel
+and the next. With **Mono files** on a single channel is kept as a mono file; off, as a stereo file
+with it on both sides. An input that runs at another sample rate than the output is resampled to
+the output's rate when the take is kept (a windowed-sinc resampler: some 70 dB down in the stop
+band, flat to near the top of the band), so it plays at the right pitch.
+
+### Latency
+
+What you hear is a little behind the song, and what you play reaches LoopCraft a little later
+again. LoopCraft moves every take earlier by the sum: the output's latency and the input's as the
+devices report them, the delay of effects on the master that look ahead, and the **Recording
+offset** on top. The clip stays where recording began; the sound at its head is trimmed, so a take
+that began at the start of the song is corrected too.
+
+Devices often report less than the truth (converters and USB transfer are not always counted). To
+find the rest:
+
+1. Join the output to the input: a cable from an output to an input of the interface, or hold the
+   microphone to the speaker.
+2. Stop the song and press **Measure round trip**. LoopCraft plays a short sweep and listens for it,
+   then looks for it in what it heard; the key reads **Measuring…** until it is done.
+3. It shows the round trip it measured and how much of it the devices report, and offers **Set
+   offset to …**: take it, and takes land where they were played.
+
+Measure two or three times: results can differ by up to a buffer, as where in a buffer recording
+begins differs from take to take. A take begun by **Start on input** is not moved: its first sound
+is put where the song starts.
+
+### Monitoring
+
+**Options ▸ Monitor input** (also on the Audio tab) passes the live input to the output through the
+mixer track chosen beside it, so its effects, fader and meter apply. It is off by default and is
+never switched on when LoopCraft starts: a microphone near the speakers feeds back. It adds one
+output buffer of latency to what the devices have, and needs the input and the output at the same
+sample rate. If the input stops for a moment the monitor goes silent for a moment; if the output
+falls behind, the oldest sound is dropped (a click) rather than the monitor drifting later.
+
+The meter beside it shows the input's level while the input is open (monitoring, a take or a
+measurement). The red light lights when the input reaches full scale and stays lit until you click
+it; a take that clipped says so in the hint bar.
+
+### Long takes
+
+A take is written to disk as it is recorded (`Unfinished take 1.wav` in the recordings folder), so
+a long one costs no memory while it runs. When you stop it becomes a file of its own and the
+unfinished one goes; a cancelled take leaves nothing behind. A take is as long as LoopCraft reads
+back of a file at the output's rate, some 93 minutes at 48 kHz: there it stops, the hint bar says
+so and the take is kept. If the disk fills while a take is recorded, what came before is kept and
+the hint bar says why. If there is no room to keep it as its own file, the unfinished one stays
+where it is and the hint bar says where.
+
+## The score log
+
+LoopCraft remembers the notes you play even when Record is off. **Create ▸ Dump score log to selected
+pattern** writes them into the selected pattern for the selected channel; **Create ▸ Clear log**
+forgets them.
+
+## MIDI out and sync
+
+**Options ▸ MIDI settings** also picks an output port. **Options ▸ Enable MIDI output** sends the
+notes there, and **Options ▸ Enable MIDI master sync** sends clock, start, continue, stop and the
+song position whenever you move the playhead. **Options ▸ Send MIDI time code** sends MIDI time
+code (25 frames a second unless `options.midiTimecode` is given 24 or 30), with a full frame on
+every locate. Both are timed on a thread of their own, so the clock leaves evenly spaced.
+
+**Options ▸ Follow external MIDI clock** lets another device lead: its start, continue, stop and
+song position move the transport, and its tempo, worked out from its clock, becomes the project's.
+It listens on the MIDI inputs switched on in the settings.
+
+## Known limits
+
+- Checked for this manual: the typing keyboard, the Touch controller, arming Record, step entry
+  with rests, the score log, each option switching on and off, and, against a scripted clock
+  instead of a sound card, notes recorded from the typing keyboard into a playing pattern, the
+  precount, and loop recording with Blend off. Audio takes, punch, stacked takes, latency
+  compensation, monitoring and the round-trip measurement were checked against scripted devices
+  that report known latencies. MIDI sync was checked against a scripted clock. **Not** exercised:
+  start on input from the menu, a real sound card, MIDI ports, MIDI output and sync with real devices.
+- The project's own roadmap says recording is untested on hardware. The latencies the devices
+  report have not been compared with a measurement on real hardware yet.
+- A song left to go round at its end (no loop region) makes one long take, not a take per pass.
+- Arming follows a track's place: inserting or deleting a track above the armed one moves the light.
+- MIDI notes, the pedal, the wheel and pressure are taken once a screen frame, so they can sound up
+  to a frame late. Controller knobs, and a linked pedal or wheel, are handled by
+  [controller links](automation.md#midi-controller-links).
+- A VST3 instrument is not handed channel pressure or the pitch wheel.
+- MIDI output is timed by the screen frame, not the sample.

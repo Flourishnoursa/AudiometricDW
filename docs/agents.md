@@ -1,0 +1,436 @@
+# Audiometric DW for agents
+
+Everything in Audiometric DW is a command, and every control on screen has an automation id. There are
+three ways in; they share one command set.
+
+## MCP
+
+```bash
+audiometric-dw-cli mcp --demo
+```
+
+serves the Model Context Protocol on stdio with a headless session. Tools: `execute` (run a command),
+`commands` (list them with parameters), `inspect` (the whole state as JSON), `run_script` (a
+[script](#scripts) of many commands, in one call).
+
+To drive the real window, start the app with a control port and bridge to it:
+
+```bash
+audiometric-dw --demo --control 9878
+```
+
+```bash
+audiometric-dw-cli mcp --bridge 9878
+```
+
+The bridge adds the UI tools: `ui_widgets`, `ui_click`, `ui_drag`, `ui_scroll`, `ui_key`, `ui_text`
+and `ui_screenshot`. (`ui_widgets` marks a painted control that shows nothing in the hint bar with
+`"hint": false`.) The repository's `.mcp.json` registers both servers for Claude Code.
+
+A first session usually goes: `commands` → a few `execute` calls → `inspect` to check →
+`execute file.export` to hear it.
+
+## Command line
+
+```bash
+audiometric-dw-cli run -c 'channel.step {"channel": 0, "step": 0}' -c 'transport.tempo {"bpm": 140}' --save beat
+```
+
+`--script file.loopscript` runs a [script](#scripts); each `-c` line and each `--script` file runs
+as a script of its own, in order, and prints a JSON line per line it ran: `{"line", "command",
+"result"}`.
+
+```bash
+audiometric-dw-cli render beat.loopproj -o beat.wav
+audiometric-dw-cli render beat.loopproj -o loop.flac --pattern --bits 16 --tail wrap --normalize -1
+audiometric-dw-cli render beat.loopproj -o beat.mp3 --kbps 320
+audiometric-dw-cli render beat.loopproj --stems stems/ --rate 48000
+```
+
+`render` takes the options of the export commands (`file.export`, `file.exportFlac`,
+`file.exportMp3`, `file.exportStems`), which share one set of parameters: `format` (wav, flac, mp3,
+midi), `mode` (song, pattern, or loop for the loop region), `sample_rate`, `bits`, `bitrate` (of an
+MP3 file, in kbit/s: 128, 160, 192, 256, 320; at 32000, 44100 or 48000 Hz), `dither`, `tail_mode` (cut, leave,
+wrap) and `tail` seconds, `normalize` (peak in dBFS), `split` (single, tracks, channels; `path` is
+then a folder) and `master_fx`. In the app, File ▸ Export opens a dialog over the same options
+(`view.export` in `inspect`; its controls are `export.*`).
+
+### MIDI files
+
+```sh
+audiometric-dw-cli convert song.mid song.loopproj --patterns perBars:4
+audiometric-dw-cli convert song.mid song.loopproj --split byChannel --no-tempo --quantize 24 --soundfont gm.sf2
+audiometric-dw-cli convert song.loopproj song.mid --expand
+audiometric-dw-cli convert song.loopproj drums.mid --what pattern --split single
+```
+
+`convert` prints what the import and the export answered, and their warnings on stderr. The flags
+are the parameters of the two commands:
+
+| Command | Parameters |
+|---|---|
+| `file.importMidi` | `path`; `mode`: `appendChannels` (when omitted), `newProject` (replaces the project, in song mode) or `intoPattern` (notes for `channel?` in `pattern?`, of one `part?` of the file or all); `split`: `byTrack`, `byChannel` or `single` (by track unless the file is format 0); `patterns`: `one`, `perBars(N)` (or `perBars` with `bars`) or `byMarkers`; `tempo` (false keeps the project's tempo); `quantize` (a grid in ticks); `soundfont` (an `.sf2`: every channel plays its preset of the file's program); `tick` and `track` (where its clips start). Answers `channels`, `patterns`, `clips`, `notes`, `sustained`, `bpm`, `tempo_changes`, `signature`, `markers`, `dropped` (what the project has no place for, by kind, with counts) and `warnings` |
+| `file.exportMidi` | `path`; `what` (`song` or `pattern`; `mode` says the same); `split`: `byChannel` (a track each, when omitted) or `single`; `expand` (true writes what is heard: arpeggios, echoes, layers, swing). Answers `tracks`, `notes`, `tempo_changes`, `dropped`, `warnings` |
+| `file.midiInfo` | `path`. Answers `summary` (one line), `format`, `tracks` (name, notes, channels), `notes`, `seconds`, `bpm`, `tempo_changes`, `signature`, `markers`, `warnings`. Changes nothing |
+| `view.midiImport` | The import dialog: `path` and any option of `file.importMidi` opens it on them (`view.midi_import` in `inspect`; its controls are `midiImport.*`, with `midiImport.go` and `midiImport.cancel`); `open: false` closes it; `choose: true` imports at once a file that holds a single part |
+
+What an import keeps and drops, and what a file holds of a project, is in the manual:
+[Files](manual/files.md#import).
+
+### Renders in the background
+
+A rendering command (`file.export` and its siblings, `pattern.quickRender`, `pattern.render`,
+`pattern.renderAndReplace`, `playlist.consolidate`) renders before it answers: the file is there,
+or the clip placed, when the result comes back. With `"background": true` it answers at once with
+`{"job": <id>, "label": …}` and the render goes on by itself, on a copy of the project as it was;
+this is what the app's own Export dialog and bounce items use.
+
+| | |
+|---|---|
+| `inspect` → `jobs` | The running jobs: `id`, `label`, `progress` (0 to 1, never back), `stage` (`Rendering`, `Encoding MP3`, `Writing`), `cancellable` |
+| `job.list` | `jobs` as above, and `finished`: the last sixteen that ended, each with `id`, `label` and `result`: `{"Ok": <what the command answers>}` or `{"Err": "<why>"}` |
+| `job.cancel {"id"}` | Stops a job (every job when `id` is left out). Nothing is written and the project is left alone; a cancelled job is not listed under `finished` |
+
+A job writes each file beside its place under a name ending `.tmp` and renames them all at the end,
+so a cancelled or failed job leaves nothing, and a file that was there stays whole until then. The
+files are the same to the byte as those the command writes without `background`. A bounce places
+its audio when the render is done, as one undo step under the command's label; were the clips of a
+`playlist.consolidate` changed meanwhile, the result has `"replaced": 0` and a `warning`, and the
+audio is kept. At most eight jobs run at once. Opening another project stops the bounces that were
+still rendering for the old one.
+
+`playlist.consolidate` takes `clips` (indexes), or `track` with `start` and `end` in ticks (the
+track's clips in that time), `effects` (false leaves the mixer tracks' effects and levels out of the
+audio and routes it to the track the clips shared), `tail` (seconds rendered on past the last clip
+while something rings, 0 to 60; the clip is as much longer) and `sample_rate`; it answers `path`,
+`channel`, `clip`, `track` and `replaced`.
+
+`playlist.freezeTrack` takes `track` and, like a consolidate, `tail`, `sample_rate` and
+`background`: the track's unmuted pattern and audio clips are rendered through their channels and
+mixer effects to one audio clip, and stay in the project muted, with `frozen` set to the id of the
+channel that plays the audio (the audio's own clip has it too). It answers `path`, `channel`,
+`clip`, `track` and `frozen` (how many clips). `playlist.unfreezeTrack {track}` unmutes them and
+removes the audio's clip and channel; it does not need the undo history.
+
+### Audio clips
+
+An audio clip's own fields are part of the clip in `engine.inspect` (`project.clips[n]`): `gain`,
+`fade_in`, `fade_out`, `curve_in`, `curve_out` (`linear`, `equalPower`, `sCurve`), `reversed`,
+`stretch`, `transpose`, `fine` and `frozen`.
+
+| Command | Parameters |
+|---|---|
+| `playlist.clipProps` | `clip`, and any of `gain` (dB), `fade_in`, `fade_out` (ticks), `curve_in`, `curve_out`, `reversed`, `transpose` (semitones, ±24), `fine` (cents, ±100), and one of `stretch` (0.25 to 4), `len` (ticks to stretch the clip to) or `bars`. A new stretch scales the clip's `len`, `offset` and fades; the answer has the `audio` fields and `len` |
+| `playlist.crossfade` | `clips` (those of them that overlap or meet) or `clip` (with its neighbours), `curve?` (`equalPower`), `len?` (ticks two clips that only meet are made to overlap by; 24). Answers `crossfades`: `[{from, to, len}]`. An error when nothing can be crossed |
+| `playlist.split` | `clips`, `tick?` (the playhead). Cuts those the tick lies inside; answers `clips`, the new parts last |
+| `playlist.chop` | `clip`, `sensitivity?` (0 to 1; 0.5). Answers `clips`: the clip and the parts after it |
+| `playlist.stripSilence` | `clip`, `threshold?` (dB; -48), `min?` (milliseconds; 100). Answers `clips` and `removed` (0 when nothing was silent: no undo step) |
+| `playlist.setClip` | `offset` slides what a clip plays under it (slip editing) |
+
+A stretched clip plays a copy made on a worker: an offline render (`render`, an export, a bounce)
+always has it; live playback uses it once it is ready.
+
+### Audio editor
+
+The editor (`view.audio_editor` in `engine.inspect`) is open on a sampler's sample or a Drum Pads
+pad's. Its edits form a chain of their own: `audio.op` adds one, nothing is written, and
+`view.audio_editor.edits` and `.undone` list the chain. `audio.commit`, or `audio.edit {open:
+false}`, or opening it on another sample, writes the chain under the gain envelope as one new
+`<name> edit <n>.wav` and points the channel at it: one project undo step. Frames are those of the
+audio as the chain has left it.
+
+| Command | Parameters |
+|---|---|
+| `audio.op` | `op` and what it takes (below), `from?`, `to?` (frames; the editor's selection, else the whole sample), `cursor?` (where `paste`, `pasteMix` and `insertSilence` go with nothing selected). Answers `frames` and `edits` (the chain's length), or `copied` for a copy, or `job` for an effect in the background. An edit asked of another sample while the editor has edits is refused |
+| `audio.undo`, `audio.redo`, `audio.revert` | The editor's own undo and redo; revert drops the chain and the envelope |
+| `audio.commit` | Answers `path` and `frames`; `path: null` with nothing to apply |
+| `audio.apply` | One `op` made and applied at once: the old one-step edit (with the editor's chain, when it is open on that sample) |
+| `audio.select` | `from?`, `to?`, `cursor?`, `snap?` (the edges to zero crossings) |
+| `audio.preview` | `from?`, `to?`, `stop?`: plays the audio as it would be written |
+| `audio.envelope` | `points`: `[[frame, dB], …]` (−60 to 12); empty clears it |
+| `audio.marker` | `at?` (the cursor) adds one, `remove` (index), `clear` |
+| `audio.markersToPads` | A new Drum Pads channel, a pad for each stretch between the markers (16 at most), on the sample with the edits applied |
+| `audio.markersToSlicer` | A new Slicer channel in Markers mode on a new file of the sample as heard (edits and envelope; they stay in the editor) holding the markers as cue points (67 inside the sample at most: a slice per key); answers `channel`, `slices` and `path` |
+| `audio.measure` | `from?`, `to?`: `peak` and `rms` (dBFS), `lufs` (integrated, BS.1770; `null` for silence) |
+| `audio.tempo` | `from?`, `to?`, `set?` (the sampler's stretch tempo). Answers `bpm`; an error with no steady beat |
+| `audio.batch` | `folder`, `out?` (`"<folder> processed"`; never the folder itself), `ops?` (`["mono", {"op": "normalize", "db": -1}, …]`; the dialog's when omitted: `view.audio_editor.batch`), `background?`. Every audio file of the folder (not its subfolders) is read, edited and written as a WAV under a free name; answers `files`, `skipped` (with why) and `count`. Cancelled, it takes back what it wrote |
+
+The ops: `trim`, `delete`, `silence`, `insertSilence` (`secs`, 1), `reverse`, `fadeIn`, `fadeOut`
+(`curve`: `linear`, `equalPower`, `sCurve`, `fast`, `slow`), `normalize` (`db`, the peak, 0),
+`loudness` (`lufs`, −14; the peak held to full scale), `gain` (`db`), `removeDc`, `gate` (`db`, the
+threshold, −50), `trimSilence` (`db`, −60; the whole sample's ends), `crossfadeLoop` (`fade`),
+`repair` (cubic across at most 4096 frames), `stretch` (`ratio`, 1/16 to 16; `quality`: `tonal`,
+`rhythmic`), `pitch` (`semitones`, ±24, the length kept), `resample` (`rate`, 8000 to 192000),
+`mono`, `cut`, `copy`, `paste` (in place of the selection, or in at the cursor), `pasteMix` (mixed
+in from the cursor; the clipboard is made like the sample: rate and channels), `draw` (`from`,
+`values`: samples −1 to 1, `lane?`: one channel), and `effect`: `insert` and `slot` (a mixer slot's
+effect as set) or `kind` (an effect's plugin id) with `preset?`, `tail?` (seconds rung on over what
+follows, up to 30), `background?` (a job that places the result when it is done, refused if the
+sample was edited meanwhile).
+
+Its controls: `audioedit.wave`, `audioedit.ruler` (click: the cursor; drag: scrub; right-click a
+marker: remove it), `audioedit.play`, `.stop`, `.zoomIn`, `.zoomOut`, `.fit`, `.undo`, `.redo`,
+`.spectrogram`, `.summed`, `.bars`, `.snap`, `.envelope`, `.pencil`, `.marker`, `.apply`, `.revert`,
+`.setTempo` (after a tempo was found on a sampler), `audioedit.op.<op>` (the keys, and
+`audioedit.op.tempo`, `audioedit.op.pads`), the settings `audioedit.curve`, `.peak`, `.lufs`,
+`.gain`, `.threshold`, `.silence`, `.ratio`, `.semitones`, `.quality`, `.rate`, `.effect`,
+`.preset`, `.tail`, and `audioedit.info` (what is open and the selection's level). The batch
+dialog, from a folder's `Process…` in the browser: `audiobatch.trim`, `.mono`, `.normalize`,
+`audioedit.batchRate`, `audiobatch.out`, `audiobatch.go`, `audiobatch.cancel`.
+
+Jobs move on a worker thread in the desktop app and the headless MCP server. Where there are no
+threads (the web) and in the snapshot harness they move with the frames: a third of a second of
+sound a frame, and as much as `harness.advance` is given on top. In the app the render strip lists
+them: `jobs.<id>` and `jobs.<id>.cancel` while one runs, then `jobs.done.<id>`,
+`jobs.done.<id>.reveal` (Show in file manager: it opens a window on the user's desktop) and
+`jobs.done.<id>.dismiss`. The question asked when a project is closed under a render has
+`confirm.wait`, `confirm.canceljob` and `confirm.keepworking`.
+
+`audiometric-dw-cli` with no arguments prints every subcommand: `commands`, `info`, `run`, `render`,
+`convert`, `mcp`, `control`.
+
+### Time signature and tempo along the song
+
+The project's own signature (`project.beats_per_bar`, `project.beat_unit`; `pattern.timeSignature`)
+is in force from tick 0 and is the one every pattern is written in. A marker of the kind
+`signature` (`project.markers[n]`: `tick`, `name`, `kind`, `numerator`, `denominator`) puts
+another in force from its tick on, which is always a bar line of the signature before it.
+
+| Command | Parameters |
+|---|---|
+| `marker.signature` | `tick?` or `bar?` (1 = the first, as the ruler counts; the playhead when both are omitted), `numerator` (1 to 32), `denominator?` (1, 2, 4, 8, 16 or 32; the one in force there), or `name` (`"7/8"`). It goes to the nearest bar line and replaces a change already there. Answers `marker` (null at the start of the song, where it sets the project's own signature instead), `tick`, `bar`, `numerator`, `denominator` |
+| `marker.set` | `marker`, and for a signature marker `tick?` (the nearest bar line), `numerator?`, `denominator?` or `name?` (`"3/4"`); `kind: "signature"` makes any marker one. Answers `marker`: its place among the markers now |
+| `marker.remove` | `marker` |
+| `playlist.tempoChange` | `tick?` (the playhead), `bpm?` (the tempo there). A point on the tempo automation clip that lies there; with none in the playlist, one is made over the whole song. Answers `automation`, `index`, `tick`, `bpm` |
+| `playlist.editTempo` | Opens the automation editor on the tempo clip, making one first when there is none |
+| `playlist.tempoLane` | `open?`. The lane under the playlist's ruler (`view.arrange.tempo_lane`) |
+
+After any of these, and after a change of the project's signature, the later signature markers
+keep their tick while it is still a bar line and else move on to the next one. The lane's controls
+are `playlist.tempoLane` (the key in the tool strip), `playlist.tempo` (right-click:
+`playlist.tempo.menu.signature`, `.tempo`, `.edit`), `playlist.tempo.signature` (the project's own)
+and `playlist.tempo.signature<marker>` (drag it along the lane to move it by bars, double-click it
+to type a signature, right-click: `playlist.tempo.signature.menu.edit`, `.delete`).
+
+### Performance mode
+
+`perform` in `engine.inspect`: `on`, `quantize`, `modes` (clip index to launch mode; loop when not
+listed), `take` (the song tick a take being recorded began at), `home` (where the performance began:
+the first bar line after the song), `midi` (the MIDI channel 0 to 15 whose notes launch the pads),
+and `lanes`: each track that plays or waits, `{track, playing: {clip, from, mode}, queued: {clip, at}}`
+(`clip: null` queued is a stop). The grid's slots are the playlist's pattern and audio clips: a row
+per track that holds one, a column per tick one starts at. Every launch, stop and scene answers `at`,
+the song tick it takes effect at.
+
+| Command | Parameters |
+|---|---|
+| `perform.toggle` | `on?`. On: song mode, the transport at `home`. Off: a take ends, every track and the transport stop |
+| `tools.performanceMode` | Every clip loops, every clip start goes to the nearest bar line (an undo step, answers `snapped`), performance mode on |
+| `perform.launch` | `clip`, or `track` and `slot` (a column). `release: true` is its pad let go: a gate clip stops at once (answers `stopped`). Starts the transport when it stands |
+| `perform.stop` | `track?` (every track when omitted). A track that only waited is called off |
+| `perform.scene` | `slot`: every clip of that column, together. Answers `clips` |
+| `perform.quantize` | `value`: `none`, `beat`, `bar` (default), `2bars` or `4bars` |
+| `perform.mode` | `clip`, `mode`: `trigger`, `gate`, `retrigger` or `loop` |
+| `perform.record` | `on?`. Off writes the take into the playlist (one undo step) and answers `written` |
+| `perform.midi` | `channel`: 1 to 16, 0 for none. Notes on it launch pads: 36 and up, eight to a track |
+
+The window's controls are `perform.<track>.slot<n>` (a pad; right-click: `….menu.loop`, `.trigger`,
+`.gate`, `.retrigger`), `perform.<track>.stop`, `perform.scene<n>`, `perform.stopAll`,
+`perform.quantize`, `perform.record` and `perform.midi`; `ui.widgets` gives each pad's state as its
+`value` (`stopped`, `queued`, `playing`). Without an audio device nothing moves until
+`harness.advance`.
+
+## Scripts
+
+A script (`.loopscript`, UTF-8) is the command language written down: a line is
+`command.id {json params}` (no parameters is `{}`), `#` starts a comment, and blank lines are
+skipped. On top of that, and nothing more:
+
+| Line | |
+|---|---|
+| `$name = <json>` | Sets a variable. `$result` (what the last command answered) and `$i` are the script's own |
+| `${name}`, `${name/json/pointer}` | Its JSON in the line, or within a JSON string its text; a [JSON pointer](https://www.rfc-editor.org/rfc/rfc6901) reaches into it (`${result/clip}`). References nest: `${steps/${i}}` |
+| `repeat N {` … `}` | N turns (a whole number, or a list: a turn per item); `${i}` counts from 0 |
+| `stop if $name/pointer == <json>` | Ends the script when they are equal (numbers by value; a pointer to nothing is `null`) |
+| `# undo: each` | Each command its own undo step, instead of one for the whole script (as when the script opens a project or saves it under another name) |
+
+The script is read whole first, so an unknown command id or a broken repeat runs nothing. A
+command that fails stops it, and the project and its undo history go back to what they were. Errors
+start `line N:`. Bounds: 10,000 lines or 1 MB, 100,000 lines and turns run (the scripts it runs
+included), repeats and references 8 deep, scripts running scripts 4 deep.
+
+| Command | Parameters |
+|---|---|
+| `script.run` | `text`, `path` or `name` (one of the user's, in `<data>/scripts/`), `typed?` (as the prompt of View ▸ Script output runs it: kept in its history, its variables kept for the next line). Answers `log` (`[{line, text, result: {"Ok": …}}]`, the line as it ran), `commands`, `stopped`, `result` (the last answer) |
+| `script.check` | `text`, `path` or `name`. Runs nothing; answers `ok`, `errors` (unknown ids, JSON that does not parse, variables used before they are set) and `warnings` (a parameter the command does not list) |
+| `script.record`, `script.stop` | Every command that runs in between (not those a script runs, nor failures) becomes a line; the steps of one drag of a value (`"drag"` key: a fader, a knob, the tempo) collapse to the last, other drags keep every step. `script.stop {name?}` answers `text` and `commands`, and saves it with a `name` |
+| `script.save` | `name`, `text?` (else the lines typed that ran, or the last macro) |
+| `script.list` | Answers `folder` and `scripts` (names) |
+| `view.scriptOutput` | `open?`, `clear?`. Answers `entries` (the last 500 lines run, answers over 4 KB cut short), `recording` (commands so far, or null) and `draft` |
+
+The window's controls: `scripts.prompt` (type with `ui.text`; `Enter` runs, `Tab` completes an id,
+`ArrowUp` and `ArrowDown` recall), `scripts.run`, `scripts.hint` (what the command typed takes),
+`scripts.list` with its rows `scripts.<n>` (0 is the newest), `scripts.result` (the picked row's
+whole answer), `scripts.record`, `scripts.save`, `scripts.clear`. In Edit ▸ Scripts the user's
+scripts are `menu.scripts.run.<name>` and the folder `menu.scripts.folder`.
+
+## Control channel
+
+`audiometric-dw --control <port>` listens on localhost. One JSON object per line:
+
+```json
+{"id": 1, "method": "ui.click", "params": {"id": "rack.0.step4"}}
+```
+
+answers `{"id": 1, "ok": true, "result": …}`. The methods are documented at the top of
+[`crates/ui-egui/src/control.rs`](../crates/ui-egui/src/control.rs). `audiometric-dw-cli control <port>
+<method> [params]` sends one request.
+
+Requests are answered in the app's frames. Some systems draw no frames for a window nobody can see
+(minimised or hidden, or the screen off or locked: a Wayland compositor stops asking for them), and
+then a request fails after two seconds with `"the window isn't being drawn …; the request was not
+carried out"`. It is never carried out later. Make the window visible and send it again. A request
+that was taken on may take up to 30 s to answer. The headless MCP server (`audiometric-dw-cli mcp`
+without `--bridge`) has no window and is not affected.
+
+- `ui.click` takes `"double": true` for a double-click: a fader goes to 0 dB, a knob to its default,
+  a mixer strip's head, a playlist track's name and a time marker ask for a name, an automation
+  clip opens in its editor, a note opens its properties, the title bar maximises the window.
+- `ui.move` puts the pointer over a control or a point without pressing: its hint, a tool's cursor.
+  The headless snapshot example takes `--stdin` to be driven a request at a time the same way.
+- `ui.key` takes `"action": "down"` or `"up"` for a key that is held (a note of the typing keyboard,
+  Enter on a drum pad).
+- The keyboard drives the UI as it does for a person (the manual's
+  [Keyboard and screen readers](manual/interface.md#keyboard-and-screen-readers) has every key):
+  `F10` puts it on the menu bar, where the arrows, `Enter` and letters walk the menus; `Ctrl+F6`
+  goes from panel to panel (to the tab in front, of the playlist and piano roll) and `Tab` through
+  a panel's controls; in the rack, the pads, the playlist's pattern list and track headers and the
+  mixer the arrows go from cell to cell; on the grid of the piano roll or the playlist they move
+  a cursor (it is the UI's own, not part of `engine.inspect`), `Enter` writes a note or places a
+  clip there and `Delete` removes it. Record is `Shift+R`, Step edit `Ctrl+E`.
+- The performance monitor's read-outs are controls of their own: `performance.load`,
+  `performance.peak`, `performance.voices`, `performance.output`, `performance.contended` and
+  `performance.allocations`. `ui.widgets` gives their places and their values, the hint bar says
+  what each measures.
+- `ui.widgets` gives each control's `value` where it has one: what a screen reader is told of it,
+  in its own units (`"Position: 5:01:00"` on `transport.position`, `"+3.2 dB"` on a fader or a
+  mixer peak read-out, `"Voices: 3"` on `performance.voices`, a knob's setting). Nothing is spent
+  on that until it is asked for: the answer comes after the frame that follows the request, which
+  notes the values as it lays the controls out.
+- A tool window or dialog that is larger than the workspace (a small window, a large interface
+  scale) scrolls: its controls out of sight are still listed by `ui.widgets`, and a click by id
+  scrolls to them first.
+- `ui.key` `Escape` closes the tool window in front, `Enter` is its primary button where it has one.
+- A click by id on a row that is scrolled out of sight in a menu or a list scrolls to it first.
+- `file.exit` run as a command closes the window on the next frame, after the question about
+  unsaved changes (its buttons are `confirm.save`, `confirm.dontsave`, `confirm.cancel`).
+- `engine.inspect` shows the view too: under `view`, which windows are open and which float
+  (`floating`), the snap setting (`snap`), and the piano roll's tool, highlighted scale, root and
+  ghost switch (`piano`).
+- `engine.inspect` → `monitor` has what the top bar's load well shows: `load` and `peak` (the
+  audio thread's share of its time, 1 = all of it), `memory_mb` (the app's resident memory where
+  the platform lets the standard library read it, Linux and Android; `null` elsewhere),
+  `dropouts` (blocks the output played as a gap: not rendered, or rendered late) and `voices`. The
+  well itself is `monitor.load`: its `ui.widgets` value reads `Load 12%, memory 312 MB, dropouts
+  0, voices 3, 48000 Hz, 60 fps`, and a click switches it between the load and the voices.
+- `transport.masterPitch {cents}` tunes every instrument by up to 1200 cents either way (audio
+  clips keep the pitch they were recorded at); `project.master_pitch` in `inspect`. Its knob is
+  `transport.masterPitch`, beside `master.volume`: a drag is one undo step (`"drag"`), a
+  double-click goes back to 0, and its value reads `+35 cents`.
+
+## Looking without a window
+
+```bash
+cargo run -p loopcraft-ui-egui --example snapshot -- --out ui.png --step '{"method":"ui.key","params":{"key":"F7"}}'
+```
+
+renders the real UI offscreen, plays the given control requests, and writes a PNG.
+
+No audio device runs there, so nothing moves the playhead: `harness.advance` with `seconds` plays
+that much of the song into nothing. With it, recording can be driven without a sound card:
+
+```json
+{"method": "engine.execute", "params": {"command": "transport.record"}}
+{"method": "engine.execute", "params": {"command": "transport.play"}}
+{"method": "ui.key", "params": {"key": "Z", "action": "down"}}
+{"method": "harness.advance", "params": {"seconds": 0.5}}
+{"method": "ui.key", "params": {"key": "Z", "action": "up"}}
+```
+
+What follows the playhead is read once a frame: while recording, advance by less than the pattern
+at a time, so that a wrap is seen.
+
+Audio recording takes a host with an input (the desktop app); the headless harness has none, and
+its tests hand the app scripted devices. What an agent can drive anywhere:
+
+- `options.recordAudio`, `tools.recordAudio` (arms everything and plays), `transport.cancelRecording`.
+- `playlist.armTrack {track, on?}`: takes land on that track, named after it; `inspect` shows it as
+  `options.record_track`.
+- `options.punch`, `options.loopRecord`: punch to the time selection (`playlist.selectTime`) or the
+  loop region, and a take per pass of the loop. `playlist.useTake {clip, step?}` and
+  `playlist.deleteOtherTakes {clip}` choose among the passes.
+- `options.monitorInput`; `options.set` with `monitor_track`, `input_channel`, `input_stereo`,
+  `mono_files` and `record_offset_ms` (positive moves takes earlier, on top of the latency the
+  devices report).
+- A MIDI keyboard's touch, without one: `options.velocity {port, curve?, amount?}` sets a port's
+  velocity curve (`linear`, `soft`, `hard` or `fixed`; kept as `midi_velocity` in `options.get`);
+  `channel.bend {channel?, amount}` moves the pitch wheel (-1 to 1 of the channel's `bend_range`);
+  `channel.pressure {channel?, key?, amount}` presses a held key, or every one (for a plugin instrument).
+- `record.import {path, tick?, track?, muted?, group?, insert?}` places a file as a take, as a host
+  does once a take is written. The engine's `Session::commit_take` takes the compensation in frames
+  and reports it as `compensation` in its result.
+
+### Track heights, favourites and tags
+
+| Command | Parameters |
+|---|---|
+| `playlist.trackHeight` | `height` (points, 16 to 280, or `small`, `normal`, `large`), `track?` (every track when left out). Answers `height`. Pass `drag` to make a run of them one undo step, as the Alt+wheel does |
+| `playlist.track` | `height` takes the same as above |
+| `browser.favorite` | `path` (a file) or `item` (a browser row's id, for an instrument, an effect or a preset), `on?` (toggles when left out). Answers the favourites of that kind. An automation clip's row (`browser.automation<i>`) is refused: use `automation.favorite` |
+| `automation.favorite` | `automation` (the clip's index), `on?` (`true` or `false`; toggles when left out). Stars the automation clip for the browser's Favourites, or takes its star off. Answers `automation` and `on` |
+| `browser.favorites` | The favourite files, then the favourite items, then the open project's starred automation clips as their rows' ids (`browser.automation<i>`) |
+| `browser.tag` | `key` (a file's path or a browser row's id), `tag` (or `name`), `on?` (toggles when left out). Answers the key's tags |
+| `browser.tags` | Every key with its tags |
+
+Favourites and tags are kept per user (in the library file of the data folder), not per project,
+and are no edits: nothing to undo. An automation clip's star is the exception: it is saved with
+the project, on the clip itself (it follows the clip when an earlier one is deleted, and another
+project's clip in the same place is not starred), and starring it is an edit that undoes.
+
+## Automation ids
+
+`ui_widgets` lists what is on screen. The patterns: `transport.play`, `transport.tempo`, `transport.position` (a read-out: a screen reader is told `Position: bar:step:tick`),
+`view.mixer`, `snap`, `pattern.picker` (its rows are `pattern.picker.<n>`), `rack.<channel>.step<n>`, `rack.<channel>.volume`,
+`rack.<channel>.name`, `playlist.grid`, `playlist.clip<n>`, `playlist.track<n>.mute`, `playlist.track<n>.arm`, `playlist.track<n>.more` (the
+track's menu key; it and the arm light only on a track 40 points tall or more), `playlist.scroll.x` (the overview over the ruler:
+drag its window to scroll, its edges to zoom), `playlist.marker<n>` (a tab of the marker lane: click, drag, double-click), `piano.grid`,
+`piano.note<n>`, `piano.keys`, `piano.ruler`, `piano.tool.<tool>`, `piano.channel`, `piano.stamp`,
+`piano.tools` (its entries are `piano.menu.<item>`, a tool's dialog `piano.menu.dialog.<tool>` with
+the controls `piano.dialog.<param>`, `piano.dialog.go`), `piano.view`, `mixer.<insert>.volume`, `mixer.<insert>.mute`,
+`mixer.<insert>.peak` (its value is the peak held, in dB), `mixer.slot<n>`, `mixer.slot<n>.mix`, `mixer.layout`, `mixer.scroll`,
+`plugin.<target>.<param>`, `browser.plugin.<kind>` (and `browser.plugin.<kind>.star` under the pointer or starred),
+`browser.options` (its menu `browser.options.menu.<tab id>`, `.collapseAll`, `.back`, `.addFolder`, `.clearTags`),
+`browser.collapse`, `browser.back`, `browser.tab.favorites`, `browser.tags` (its menu `browser.tags.menu.<tag>`, `.clear`),
+`browser.search`, `browser.reveal`, `browser.find`, `browser.about` (a read-out: the selected file's path), a browser row's
+`<row>.menu.tags.<tag>` and `<row>.menu.tags.new`, `panel.<window>.float`, `panel.<window>.close`,
+`prompt.text`, `prompt.ok`, `prompt.cancel`.
+
+Menus and lists are controls while they are open:
+
+| What | Id |
+|---|---|
+| The menu of a control, or of the row or strip it is in (a right-click, or a click where the control is a menu) | `<control>.menu.<item>`: `rack.0.menu.rotateLeft`, `mixer.3.menu.rename`, `playlist.track2.menu.rename`, `mixer.slot1.menu.reverb` |
+| An entry of a submenu of it | `<control>.menu.<submenu>.<item>`, after a click on `<control>.menu.<submenu>` |
+| The rows of a drop-down | `<control>.<n>`, from 0: `piano.channel.2`, `pattern.picker.1` |
+| The main menu bar | `menu.file`, `menu.edit`, `menu.create`, `menu.view`, `menu.options`, `menu.help` |
+| A command in the main menu | `menu.<command id>`: `menu.file.save` |
+| A submenu of the main menu | `menu.<name>.sub.<submenu>`: `menu.file.sub.export` |
+| An instrument in the Create menu, a link in the Help menu | `menu.create.<kind>`, `menu.help.<link>` |
+| The menu of a clip on the playlist's grid, and of an automation point | `playlist.menu.<item>`, `playlist.point.<item>` |
+| The handles of an audio clip: its fades and its gain | `playlist.clip<n>.fadeIn`, `playlist.clip<n>.fadeOut` (drag along the clip; with `alt`, up or down by more than 6 pixels picks the curve), `playlist.clip<n>.gain` (drag up or down, 4 pixels a decibel; a double-click is 0 dB) |
+| The dialog of a clip tool that takes numbers (`playlist.menu.consolidate`, `.pitch`, `.fitBars`, `.chop`, `.stripSilence`) | `piano.dialog.<param>` with `.less` and `.more`, `piano.dialog.go`, `piano.dialog.cancel`: the piano roll's tool dialog, on a clip. Its settings are in `view.piano.dialog` |
+| The piano roll's Tools menu (also a right-click on empty space), and its View menu | `piano.menu.<item>`, `piano.view.<item>` |
+| The submenus of those menus, which open on a click | `piano.menu.chord`, `piano.menu.flip`, `piano.menu.transpose` (entries `piano.menu.<submenu>.<item>`: `piano.menu.transpose.octaveUp`); a clip's `playlist.menu.gain` (entries `playlist.menu.gain<dB>`: `playlist.menu.gain-6`) and `playlist.menu.fadeCurve` (`playlist.menu.curveLinear`, `curveEqualPower`, `curveSCurve`); a track's `playlist.track<n>.menu.height` |
+
+`<item>` is the entry's label in camel case (`Rotate left` is `rotateLeft`) or the id of what it
+stands for (a plugin kind, `color<n>`).

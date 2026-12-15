@@ -1,0 +1,7 @@
+asset:        DS_Store
+title:        Audiometric DW macOS DMG Finder window layout
+author:       Audiometric DW contributors (from the LoopCraft contributors' original)
+source:       original work
+license:      MIT OR Apache-2.0
+added:        2026-10-14 for LoopCraft; reworked 2026-12-14 by Claude (agent) for the Audiometric DW project
+notes:        Written from scratch by generate.py (window size, icon size and positions, background alias); nothing from the machine that ran it.

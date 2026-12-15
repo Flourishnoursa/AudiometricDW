@@ -1,0 +1,44 @@
+[package]
+name = "loopcraft-ui-egui"
+description = "The Audiometric DW egui frontend (swappable): toolbar, browser, channel rack, piano roll, playlist, mixer, control channel"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+loopcraft-dsp = { workspace = true }
+loopcraft-project = { workspace = true }
+# The one place a channel's notes become what it plays: the rack's lights follow it.
+loopcraft-audio = { workspace = true }
+loopcraft-engine = { workspace = true }
+craft-midi = { workspace = true }
+loopcraft-midi = { workspace = true }
+egui = { workspace = true }
+eframe = { workspace = true, features = ["default_fonts", "wgpu"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# PNG encoding for ui.screenshot.
+image = { version = "0.25", default-features = false, features = ["png"] }
+# Shared with the other Crafting Apps: quitting the platform's way, the title-bar strip, and the
+# optional craft-fonts faces (embedded by build.rs only when CRAFT_FONTS_DIR names a checkout).
+craft-quit = { workspace = true }
+craft-window = { workspace = true }
+craft-fonts-build = { workspace = true }
+
+[build-dependencies]
+craft-fonts-build = { workspace = true }
+
+[dev-dependencies]
+egui_kittest = { workspace = true, features = ["eframe", "wgpu"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+eframe = { workspace = true, features = ["links"] }
+craft-update = { git = "https://github.com/storytold/craft-libs", rev = "19c7739dcc45458722cb2c3767f0cf9ea3f9e568" }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
+# Unit tests need a Linux window backend without the desktop binary's feature unification.
+eframe = { workspace = true, features = ["x11"] }
