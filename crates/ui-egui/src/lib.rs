@@ -327,14 +327,8 @@ fn tempo_places(well: Rect, whole: egui::Vec2, fraction: egui::Vec2) -> (Rect, R
 }
 
 /// The main menu: each with its title, the first part of its commands' menu paths, and its id.
-const MENUS: [(&str, &str); 6] = [
-    ("File", "menu.file"),
-    ("Edit", "menu.edit"),
-    ("Create", "menu.create"),
-    ("View", "menu.view"),
-    ("Options", "menu.options"),
-    ("Help", "menu.help"),
-];
+const MENUS: [(&str, &str); 6] =
+    [("File", "menu.file"), ("Edit", "menu.edit"), ("Create", "menu.create"), ("View", "menu.view"), ("Options", "menu.options"), ("Help", "menu.help")];
 
 /// The frame round a floating window's panel: its sides, the strip over its title bar that the
 /// window is dragged by too, and its foot.
@@ -1290,9 +1284,11 @@ impl LoopcraftApp {
                 ("Replace preset?", format!("You already have a preset called \"{}\".", params["name"].as_str().unwrap_or_default()), &["Replace", "Cancel"])
             }
             Confirm::Jobs(..) => ("Still rendering", "A render is still running in the background.".into(), &["Wait", "Cancel job", "Keep working"]),
-            Confirm::Recover => {
-                ("Recover your work?", "Audiometric DW did not close cleanly last time. The work that was not saved has been kept.".into(), &["Recover", "Discard"])
-            }
+            Confirm::Recover => (
+                "Recover your work?",
+                "Audiometric DW did not close cleanly last time. The work that was not saved has been kept.".into(),
+                &["Recover", "Discard"],
+            ),
         };
         let mut picked = None;
         egui::Window::new(title).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, -40.0]).show(ctx, |ui| {
@@ -1376,9 +1372,13 @@ impl LoopcraftApp {
             return;
         }
         let id = egui::Id::new("about");
-        egui::Window::new("About Audiometric DW").id(id).open(&mut open).collapsible(false).resizable(false).anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0]).show(
-            ctx,
-            |ui| {
+        egui::Window::new("About Audiometric DW")
+            .id(id)
+            .open(&mut open)
+            .collapsible(false)
+            .resizable(false)
+            .anchor(egui::Align2::CENTER_CENTER, [0.0, 0.0])
+            .show(ctx, |ui| {
                 ui.add_space(8.0);
                 ui.vertical_centered(|ui| {
                     ui.label(egui::RichText::new("Audiometric DW").font(t::display(26.0)).color(t::ACCENT_TEXT()));
@@ -1409,8 +1409,7 @@ impl LoopcraftApp {
                 });
                 let section = ui.collapsing("Contributors", |ui| crate::contributors::show(self, ui));
                 self.register("about.contributors", section.header_response.rect);
-            },
-        );
+            });
         self.session.view.about = open && !self.escaped(ctx, id);
     }
 

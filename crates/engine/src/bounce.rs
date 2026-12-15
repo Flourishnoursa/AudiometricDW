@@ -29,9 +29,14 @@ pub const COMMANDS: &[Command] = &[
         "pattern?, tick?, sample_rate?, tail? (seconds), background? (true answers at once with {job}: see job.list)",
         |s, p| render(s, p, "pattern.render", false),
     ),
-    cmd("pattern.renderAndReplace", "Render and replace", "Edit/Patterns/Render and replace", "Ctrl+Alt+R", "pattern?, sample_rate?, tail?, background?", |s, p| {
-        render(s, p, "pattern.renderAndReplace", true)
-    }),
+    cmd(
+        "pattern.renderAndReplace",
+        "Render and replace",
+        "Edit/Patterns/Render and replace",
+        "Ctrl+Alt+R",
+        "pattern?, sample_rate?, tail?, background?",
+        |s, p| render(s, p, "pattern.renderAndReplace", true),
+    ),
     cmd(
         "playlist.consolidate",
         "Consolidate clips to audio",

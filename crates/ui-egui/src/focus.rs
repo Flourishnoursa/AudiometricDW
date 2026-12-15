@@ -1091,7 +1091,11 @@ mod tests {
         assert_eq!(rig.h.get_by_role_and_label(Role::ComboBox, "Interface scale").value().as_deref(), Some("Follow system (100%)"));
         assert_eq!(toggled(&rig, Role::Switch, "High contrast"), Some(Toggled::False));
         click(&mut rig, Role::Switch, "High contrast");
-        assert!(toggled(&rig, Role::Switch, "High contrast") == Some(Toggled::True) && t::high_contrast() && [egui::Color32::WHITE, egui::Color32::BLACK].contains(&t::TEXT()));
+        assert!(
+            toggled(&rig, Role::Switch, "High contrast") == Some(Toggled::True)
+                && t::high_contrast()
+                && [egui::Color32::WHITE, egui::Color32::BLACK].contains(&t::TEXT())
+        );
         click(&mut rig, Role::Switch, "Reduce motion");
         assert!(!t::eases() && rig.h.ctx.global_style().animation_time == 0.0);
         rig.run("options.set", json!({"high_contrast": false, "reduce_motion": false}));

@@ -226,8 +226,7 @@ pub fn install(ctx: &egui::Context) {
     v.override_text_color = Some(TEXT());
     v.extreme_bg_color = INSET_DARK();
     v.selection.bg_fill = ACCENT().gamma_multiply(0.6);
-    v.window_shadow =
-        egui::epaint::Shadow { offset: [0, 6], blur: 18, spread: 0, color: Color32::from_black_alpha(if is_light() { 36 } else { 70 }) };
+    v.window_shadow = egui::epaint::Shadow { offset: [0, 6], blur: 18, spread: 0, color: Color32::from_black_alpha(if is_light() { 36 } else { 70 }) };
     v.popup_shadow = v.window_shadow;
     v.widgets.noninteractive.bg_fill = WINDOW();
     v.widgets.noninteractive.bg_stroke = line(BORDER());

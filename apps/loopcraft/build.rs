@@ -81,7 +81,10 @@ fn main() {
         .set("ProductName", if nightly { "Audiometric DW Nightly" } else { "Audiometric DW" })
         .set("FileDescription", if nightly { "Audiometric DW Nightly music workstation" } else { "Audiometric DW music workstation" })
         .set("CompanyName", "Audiometric DW contributors")
-        .set("LegalCopyright", "Copyright (c) 2026 the Audiometric DW contributors; based on LoopCraft (c) 2026 ArtCraft Team and the LoopCraft contributors. MIT OR Apache-2.0.")
+        .set(
+            "LegalCopyright",
+            "Copyright (c) 2026 the Audiometric DW contributors; based on LoopCraft (c) 2026 ArtCraft Team and the LoopCraft contributors. MIT OR Apache-2.0.",
+        )
         .set("OriginalFilename", "audiometric-dw.exe")
         .set("InternalName", "audiometric-dw");
     if nightly {

@@ -20,9 +20,9 @@ pub struct Headless(pub Session);
 
 impl Backend for Headless {
     fn call(&mut self, method: &str, params: &Value) -> Result<Value, String> {
-        self.0
-            .control(method, params)
-            .unwrap_or_else(|| Err(format!("'{method}' needs the running app: start `audiometric-dw --control 9878`, then use `audiometric-dw-cli mcp --bridge 9878`")))
+        self.0.control(method, params).unwrap_or_else(|| {
+            Err(format!("'{method}' needs the running app: start `audiometric-dw --control 9878`, then use `audiometric-dw-cli mcp --bridge 9878`"))
+        })
     }
 }
 

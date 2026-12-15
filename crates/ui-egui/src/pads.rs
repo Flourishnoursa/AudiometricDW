@@ -139,7 +139,13 @@ pub(crate) fn section(app: &mut LoopcraftApp, ui: &mut Ui, rect: Rect, channel: 
         }
         let group = plugin.get(base + dp::CHOKE) as usize;
         if group > 0 {
-            inside.text(face.right_top() + vec2(-5.0, 4.0), Align2::RIGHT_TOP, format!("C{group}"), font(9.0), if on { t::TEXT_DARK() } else { t::ACCENT_TEXT() });
+            inside.text(
+                face.right_top() + vec2(-5.0, 4.0),
+                Align2::RIGHT_TOP,
+                format!("C{group}"),
+                font(9.0),
+                if on { t::TEXT_DARK() } else { t::ACCENT_TEXT() },
+            );
         }
         let offered = app.drag.is_some() && ui.rect_contains_pointer(face) && app.offer_drop(|payload| payload.on_pad(channel, pad));
         if pad == chosen || offered {

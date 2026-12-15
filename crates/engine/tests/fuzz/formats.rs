@@ -312,7 +312,11 @@ const HOSTILE: &[(&str, &str, Result<&[&str], ()>)] = &[
     ("the same key twice", r#"{"tempo": 100, "tempo": 200}"#, Err(())),
     ("an instrument of a later version", r#"{"channels": [{"id": 1, "plugin": {"kind": "quantum-harp"}}]}"#, Err(())),
     ("a file from before versions", r#"{"tempo": 90, "channels": [{"id": 1, "name": "Old"}]}"#, Ok(&[])),
-    ("a later version", r#"{"version": 999, "tempo": 100, "holograms": [{"depth": 3}], "channels": [{"id": 1, "aura": "blue"}]}"#, Ok(&["newer Audiometric DW"])),
+    (
+        "a later version",
+        r#"{"version": 999, "tempo": 100, "holograms": [{"depth": 3}], "channels": [{"id": 1, "aura": "blue"}]}"#,
+        Ok(&["newer Audiometric DW"]),
+    ),
     (
         "numbers out of every range",
         r#"{"tempo": 1e39, "swing": -5, "beats_per_bar": 0, "beat_unit": 3, "patterns": [],

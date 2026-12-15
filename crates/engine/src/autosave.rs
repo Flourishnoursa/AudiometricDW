@@ -45,7 +45,8 @@ pub(crate) fn data_dir() -> Option<PathBuf> {
         .or_else(|| var("LOCALAPPDATA").map(|d| d.join("Audiometric DW")))
         .or_else(|| var("XDG_DATA_HOME").map(|d| d.join("audiometric-dw")))
         .or_else(|| {
-            var("HOME").map(|h| if cfg!(target_os = "macos") { h.join("Library/Application Support/Audiometric DW") } else { h.join(".local/share/audiometric-dw") })
+            var("HOME")
+                .map(|h| if cfg!(target_os = "macos") { h.join("Library/Application Support/Audiometric DW") } else { h.join(".local/share/audiometric-dw") })
         })
 }
 
